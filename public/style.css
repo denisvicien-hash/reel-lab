@@ -5,3 +5,5 @@
 .styles{grid-template-columns:repeat(2,minmax(0,1fr))}.style{min-height:65px;padding:12px}.composeActions{display:flex;gap:8px;margin-top:12px}.composeActions>*{flex:1}.titleControls{grid-template-columns:1fr}.titleControls input{width:100%;background:#151a16;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:10px;font:inherit;min-height:42px}.clip{transition:border-color .15s}.clip .clipmeta{font-variant-numeric:tabular-nums;white-space:nowrap}
 
 .musicPanel{margin-top:5px}.musicPanel #wave{height:60px;width:100%;border-radius:8px}.musicLabel{display:flex;flex-direction:column;gap:5px;color:var(--muted);font-size:13px}.musicLabel input{width:100%}.beatAdvanced{margin-top:12px}.beatAdvanced summary{font-size:12px;color:var(--muted)}#syncStatus{margin-bottom:0;color:var(--accent)}
+
+.projectPanel{margin-top:0}.projectPanel input{min-width:0;width:100%;background:#151a16;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px;font:inherit;min-height:42px}.projectPanel .controls{grid-template-columns:1fr}.projectPanel #projectStatus{margin-bottom:0}.projectPanel .actions button{padding:9px 5px}

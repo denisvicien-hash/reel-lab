@@ -39,3 +39,8 @@ Tests automatisés avec Chromium de bureau : import de deux JPEG et d’une vid�
 ## V0.3 — Musique de référence
 
 Import local audio/vidéo (décodage Web Audio selon le navigateur), estimation tempo et phase via enveloppe de flux et autocorrélation, grille ajustable, sélection de l'extrait, trois densités de montage. Coupes alignées par programmation dynamique lorsque faisable. La lecture synchronisée et l'export silencieux utilisent une horloge continue ; certains plans peuvent démarrer en retard sur appareil lent. Les fichiers restent locaux. Analyse limitée aux cinq premières minutes, fichier de 100 Mo maximum. La détection n'est pas garantie sur les morceaux à tempo variable ou peu percussifs ; ajustement manuel disponible. Aucun accès au catalogue Instagram. Réutiliser le même passage lors de la publication.
+
+
+## V0.4
+
+Rythme musical moins dense (2/4/8 temps), accentuation des battements et coupes franches par défaut en présence d'une piste. Aperçu audio via élément HTML audio et WAV local issu de l'extrait décodé. Bibliothèque IndexedDB par projet : médias originaux, musique, plans et paramètres ; sauvegarde automatique et manuelle. Stockage propre à l'origine et au navigateur ; suppression des données du site, pression de stockage ou quota peuvent entraîner une perte. Pas de synchronisation cloud. Les anciens projets de session ne sont pas récupérables après fermeture. Test iPhone nécessaire.
