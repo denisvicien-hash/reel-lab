@@ -34,3 +34,8 @@ Tests automatisés avec Chromium de bureau : import de deux JPEG et d’une vid�
 - Quatre ambiances, variantes de composition, zooms et travellings, transitions sélectives, titre d'ouverture facultatif et couleurs légères.
 - La recomposition régénère les plans depuis les médias encore présents et réinitialise les découpes et mouvements personnalisés.
 - L'export est toujours silencieux ; aucun calage musical ni analyse IA des scènes. Safari iPhone reste à tester pour cette version.
+
+
+## V0.3 — Musique de référence
+
+Import local audio/vidéo (décodage Web Audio selon le navigateur), estimation tempo et phase via enveloppe de flux et autocorrélation, grille ajustable, sélection de l'extrait, trois densités de montage. Coupes alignées par programmation dynamique lorsque faisable. La lecture synchronisée et l'export silencieux utilisent une horloge continue ; certains plans peuvent démarrer en retard sur appareil lent. Les fichiers restent locaux. Analyse limitée aux cinq premières minutes, fichier de 100 Mo maximum. La détection n'est pas garantie sur les morceaux à tempo variable ou peu percussifs ; ajustement manuel disponible. Aucun accès au catalogue Instagram. Réutiliser le même passage lors de la publication.
