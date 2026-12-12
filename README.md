@@ -1,0 +1,27 @@
+# Reel Lab — v0.1
+
+Atelier de montage vertical, sans compte ni serveur de traitement. Tous les médias sont traités dans le navigateur. Les fichiers restent dans la session en cours ; aucun projet n’est enregistré de façon permanente.
+
+## Essayer sur un ordinateur
+
+Dans le dossier du projet, lancer `python3 -m http.server 8080 --directory public` (ou `py -m http.server 8080 --directory public` sous Windows), puis ouvrir `http://localhost:8080` dans Safari ou Chrome. Aucun package npm n’est nécessaire pour ce test.
+
+## Déployer sur Cloudflare Workers
+
+1. Créer un dépôt GitHub nommé `reel-lab` (privé ou public selon préférence) et y placer le contenu de ce dossier (le fichier `wrangler.jsonc` et le dossier `public` à la racine).
+2. Dans Cloudflare, créer une application Workers reliée au dépôt GitHub.
+3. Laisser la commande de build vide ; commande de déploiement : `npx wrangler deploy` ; répertoire racine `/`. Aucun secret ni binding nécessaire.
+4. Sur iPhone, ouvrir l’URL HTTPS du Worker dans Safari. Pour installer : menu Partager → Sur l’écran d’accueil.
+
+## Utilisation
+
+- Importer les photos et vidéos depuis la pellicule, jusqu’à 40 médias. Le tri initial utilise la date de modification fournie par le sélecteur de fichiers, pas la date EXIF de prise de vue ; l’ordre reste modifiable.
+- Choisir une ambiance et une durée cible. Le générateur répartit la durée entre les médias sélectionnés en respectant les durées des vidéos. Si les vidéos sont trop courtes ou s’il y a trop de médias, la durée réelle peut différer de la cible. Chaque média apparaît une fois.
+- Sélectionner une vignette pour déplacer, supprimer, changer la durée, le début d’une vidéo et le cadrage. « Recomposer » recalcule les durées mais conserve l’ordre et les débuts de vidéos.
+- Lancer la lecture. Le montage est silencieux ; ajouter la musique dans Instagram après export.
+- Exporter d’abord en 720p, puis essayer 1080p si le premier export est fiable. Le rendu se fait en temps réel : ne pas quitter la page ou éteindre l’écran. La durée et la cadence effectives peuvent légèrement varier. Le navigateur choisit un format MP4 si compatible, sinon propose le WebM uniquement comme test (pas pour Instagram).
+- Après export, vérifier la vidéo, puis utiliser Partager / Enregistrer ou Télécharger. L’action exacte d’enregistrement dépend de l’interface de partage et de la compatibilité du navigateur.
+
+## Tests et limites
+
+Tests automatisés avec Chromium de bureau : import de deux JPEG et d’une vidéo MP4 H.264, composition 30 et 15 s, réglages des durées, réorganisation et export de 3 s. Fichiers vérifiés par ffprobe : H.264, 720 × 1280 (~3,04 s) et 1080 × 1920 (~3,04 s), cadence proche de 30 fps. Aucune erreur JavaScript durant ces parcours. Le navigateur de test ne permettait pas la navigation HTTP locale : le test a chargé directement le HTML/CSS/JS dans le navigateur. Le déploiement, le service worker, les médias HEIC/HEVC, l’export long, le partage dans la pellicule et la stabilité sous Safari iOS restent à valider sur appareil réel. Les médias non décodables sont signalés et ignorés. Pas de musique intégrée, de texte, de filtres colorimétriques, ni de sauvegarde du projet dans cette version.
