@@ -44,3 +44,8 @@ Import local audio/vidéo (décodage Web Audio selon le navigateur), estimation 
 ## V0.4
 
 Rythme musical moins dense (2/4/8 temps), accentuation des battements et coupes franches par défaut en présence d'une piste. Aperçu audio via élément HTML audio et WAV local issu de l'extrait décodé. Bibliothèque IndexedDB par projet : médias originaux, musique, plans et paramètres ; sauvegarde automatique et manuelle. Stockage propre à l'origine et au navigateur ; suppression des données du site, pression de stockage ou quota peuvent entraîner une perte. Pas de synchronisation cloud. Les anciens projets de session ne sont pas récupérables après fermeture. Test iPhone nécessaire.
+
+
+## V0.5
+
+Compositions plein écran, duo, triptyque et incrustation. Les plans secondaires sont des photos, personnalisables par plan. Mix créatif et carnet graphique ; les projets V0.4 gardent leur montage et démarrent en mode classique. L’analyse musicale ajoute une enveloppe RMS relative (fenêtres 0,5 s) et pondère les durées et coupes selon l’énergie et les montées, sans prétendre détecter les sections musicales exactes. Compositions sauvegardées dans les mêmes enregistrements IndexedDB ; aucun changement de schéma. Export vidéo toujours silencieux.
