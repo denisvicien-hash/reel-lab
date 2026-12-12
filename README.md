@@ -25,3 +25,12 @@ Dans le dossier du projet, lancer `python3 -m http.server 8080 --directory publi
 ## Tests et limites
 
 Tests automatisés avec Chromium de bureau : import de deux JPEG et d’une vidéo MP4 H.264, composition 30 et 15 s, réglages des durées, réorganisation et export de 3 s. Fichiers vérifiés par ffprobe : H.264, 720 × 1280 (~3,04 s) et 1080 × 1920 (~3,04 s), cadence proche de 30 fps. Aucune erreur JavaScript durant ces parcours. Le navigateur de test ne permettait pas la navigation HTTP locale : le test a chargé directement le HTML/CSS/JS dans le navigateur. Le déploiement, le service worker, les médias HEIC/HEVC, l’export long, le partage dans la pellicule et la stabilité sous Safari iOS restent à valider sur appareil réel. Les médias non décodables sont signalés et ignorés. Pas de musique intégrée, de texte, de filtres colorimétriques, ni de sauvegarde du projet dans cette version.
+
+
+## V0.2 — Montage créatif
+
+- Rythmes variables et durées maximales par style ; la durée cible peut être raccourcie.
+- Extraits multiples de vidéos longues si nécessaire, sans dupliquer les fichiers en mémoire.
+- Quatre ambiances, variantes de composition, zooms et travellings, transitions sélectives, titre d'ouverture facultatif et couleurs légères.
+- La recomposition régénère les plans depuis les médias encore présents et réinitialise les découpes et mouvements personnalisés.
+- L'export est toujours silencieux ; aucun calage musical ni analyse IA des scènes. Safari iPhone reste à tester pour cette version.
