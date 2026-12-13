@@ -54,3 +54,8 @@ Compositions plein écran, duo, triptyque et incrustation. Les plans secondaires
 ## V0.6
 
 Harmonisation locale et non destructive des photos (statistiques de couleurs et exposition, correction modérée vers la médiane du projet, cache de six images), choix des photos de collage selon la proximité des palettes, compositions carte postale et bande argentique. Les vidéos restent sur leur colorimétrie native hors ambiance globale. Titres par plan et trois typographies partagées. GPX local (tracks/routes XML, segments séparés, distance géodésique et D+ indicatif), plan autonome de trois secondes ou incrustation animée. Pas de fond géographique ni d’envoi externe. GPX, titres et réglages persistés dans le même stockage IndexedDB. La recomposition peut changer les plans et réassocie les annotations aux mêmes identifiants et extraits lorsque présents ; une insertion de carte change la durée jusqu’à recomposition. Tester sur iPhone.
+
+
+## V0.6.1
+
+Suppression de la bande argentique (les anciens plans de ce type sont affichés en carte postale). Le moteur alloue chaque photo importée au plus une fois : plan principal ou élément de collage ; les compositions réservent les photos libres ou regroupent des plans voisins. Les durées s’adaptent aux médias disponibles, sans boucler les sources ; un extrait par vidéo dans la recomposition automatique. Les choix manuels de photos complémentaires excluent les photos déjà utilisées ailleurs. Les anciens montages à répétitions sont signalés et peuvent être recomposés sans réimporter les originaux. Les fichiers identiques selon nom/taille/date sont refusés à l’import si déjà présents ; pas de détection visuelle des doublons.
