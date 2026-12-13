@@ -49,3 +49,8 @@ Rythme musical moins dense (2/4/8 temps), accentuation des battements et coupes 
 ## V0.5
 
 Compositions plein écran, duo, triptyque et incrustation. Les plans secondaires sont des photos, personnalisables par plan. Mix créatif et carnet graphique ; les projets V0.4 gardent leur montage et démarrent en mode classique. L’analyse musicale ajoute une enveloppe RMS relative (fenêtres 0,5 s) et pondère les durées et coupes selon l’énergie et les montées, sans prétendre détecter les sections musicales exactes. Compositions sauvegardées dans les mêmes enregistrements IndexedDB ; aucun changement de schéma. Export vidéo toujours silencieux.
+
+
+## V0.6
+
+Harmonisation locale et non destructive des photos (statistiques de couleurs et exposition, correction modérée vers la médiane du projet, cache de six images), choix des photos de collage selon la proximité des palettes, compositions carte postale et bande argentique. Les vidéos restent sur leur colorimétrie native hors ambiance globale. Titres par plan et trois typographies partagées. GPX local (tracks/routes XML, segments séparés, distance géodésique et D+ indicatif), plan autonome de trois secondes ou incrustation animée. Pas de fond géographique ni d’envoi externe. GPX, titres et réglages persistés dans le même stockage IndexedDB. La recomposition peut changer les plans et réassocie les annotations aux mêmes identifiants et extraits lorsque présents ; une insertion de carte change la durée jusqu’à recomposition. Tester sur iPhone.
