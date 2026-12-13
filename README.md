@@ -59,3 +59,8 @@ Harmonisation locale et non destructive des photos (statistiques de couleurs et 
 ## V0.6.1
 
 Suppression de la bande argentique (les anciens plans de ce type sont affichés en carte postale). Le moteur alloue chaque photo importée au plus une fois : plan principal ou élément de collage ; les compositions réservent les photos libres ou regroupent des plans voisins. Les durées s’adaptent aux médias disponibles, sans boucler les sources ; un extrait par vidéo dans la recomposition automatique. Les choix manuels de photos complémentaires excluent les photos déjà utilisées ailleurs. Les anciens montages à répétitions sont signalés et peuvent être recomposés sans réimporter les originaux. Les fichiers identiques selon nom/taille/date sont refusés à l’import si déjà présents ; pas de détection visuelle des doublons.
+
+
+## V0.6.2
+
+GPX transparent sur photo ou vidéo, encart semi-transparent ou carte autonome. Position, taille, opacité, couleur, distance, D+, marqueurs et animation réglables par plan. Le tracé se dessine et/ou le point avance selon la distance GPX, pas selon le temps réel de l'activité. Le rendu utilise le même canvas pour l'aperçu et l'export ; la superposition ne modifie ni les durées ni l'audio. Les réglages sont conservés dans le projet et réassociés lors de la recomposition. Les anciens encarts gardent leur position en haut à droite avec les nouveaux réglages par défaut. Sans fond cartographique externe.
