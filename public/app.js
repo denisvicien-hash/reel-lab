@@ -86,14 +86,14 @@ function drawRouteCard(x,r,rect,fraction,compact=false){const {x:left,y:top,w,h}
  const labelSize=w*(compact?.075:.065),infoSize=w*(compact?.09:.09);x.fillStyle='#b9ccae';x.font='600 '+labelSize+'px system-ui,sans-serif';x.textAlign='left';x.textBaseline='middle';x.fillText('LE PARCOURS',left+w*.09,top+h*.10,w*.82);
  const map={x:left+w*.06,y:top+h*.19,w:w*.88,h:h*.60};x.lineJoin='round';x.lineCap='round';x.strokeStyle='#536759';x.lineWidth=w*.013;tracePath(x,r,map,1);x.stroke();x.strokeStyle='#d5e7ad';x.lineWidth=w*.019;const dots=tracePath(x,r,map,fraction);x.stroke();
  const dot=(p,c,size)=>{x.beginPath();x.arc(p[0],p[1],size,0,Math.PI*2);x.fillStyle=c;x.fill()};dot(dots.start,'#f1eee5',w*.018);dot(dots.finish,'#a5b3a5',w*.018);dot(dots.cursor,'#d5e7ad',w*.024);
- x.fillStyle='#f1eee5';x.font='600 '+infoSize+'px system-ui,sans-serif';x.fillText((r.distance/1000).toFixed(1).replace('.',',')+' km'+(r.ascent!==null?'  ·  '+r.ascent+' m D+':''),left+w*.09,top+h*.87,w*.82);if(!compact){x.font='400 '+w*.035+'px system-ui,sans-serif';x.fillStyle='#aab9ad';x.fillText(r.name,left+w*.09,top+h*.94,w*.82)}x.restore()}
+ x.fillStyle='#f1eee5';x.font='600 '+infoSize+'px system-ui,sans-serif';x.fillText(kmLabel(r)+' km'+(shownUp(r)!==null?'  ·  '+shownUp(r)+' m D+':''),left+w*.09,top+h*.87,w*.82);if(!compact){x.font='400 '+w*.035+'px system-ui,sans-serif';x.fillStyle='#aab9ad';x.fillText(r.name,left+w*.09,top+h*.94,w*.82)}x.restore()}
 function paintRoute(c,t){if(!routeData||!c)return false;const mode=c.routeMode||(c.routeCard?'full':'none');if(mode!=='full')return false;drawRouteCard(ctx,routeData,{x:0,y:0,w:canvas.width,h:canvas.height},clamp(t/Math.max(.001,c.duration)*1.13,0,1));return true}
 // GPX overlay settings are per shot, backwards compatible with V0.6 cards.
 const routeColors={white:'#f8f6ef',lime:'#d5e7ad',orange:'#f2ad78',ink:'#26352e'};
-function routeSettings(c){const o=c?.routeOptions||{},mode=c?.routeMode||'none';return {position:['top','middle','bottom','topRight','topLeft','bottomLeft','bottomRight'].includes(o.position)?o.position:mode==='inset'?'topRight':'middle',size:clamp(Number.isFinite(o.size)?o.size:mode==='inset'?45:72,25,90),opacity:clamp(Number.isFinite(o.opacity)?o.opacity:90,20,100),color:routeColors[o.color]?o.color:'white',distance:o.distance!==false,ascent:o.ascent!==false,markers:o.markers!==false,animation:['both','point','draw','static'].includes(o.animation)?o.animation:'both'};}
-function routeRect(w,h,o,mode){const width=w*o.size/100,height=Math.min(h*(mode==='inset'?.43:.52),width*(mode==='inset'?1.16:1.04)),pad=w*.065;const x=o.position.endsWith('Right')?w-pad-width:o.position.endsWith('Left')?pad:(w-width)/2;const top=o.position.startsWith('top')?h*.12:o.position.startsWith('bottom')?h*.77-height:(h-height)/2;return {x:Math.max(pad,x),y:Math.max(h*.07,top),w:width,h:height};}
+function routeSettings(c){const o=c?.routeOptions||{},mode=c?.routeMode||'none';return {px:o.px,py:o.py,position:['free','top','middle','bottom','topRight','topLeft','bottomLeft','bottomRight'].includes(o.position)?o.position:mode==='inset'?'topRight':'middle',size:clamp(Number.isFinite(o.size)?o.size:mode==='inset'?45:72,25,90),opacity:clamp(Number.isFinite(o.opacity)?o.opacity:90,20,100),color:routeColors[o.color]?o.color:'white',distance:o.distance!==false,ascent:o.ascent!==false,markers:o.markers!==false,animation:['both','point','draw','static'].includes(o.animation)?o.animation:'both'};}
+function routeRect(w,h,o,mode){const width=w*o.size/100,height=Math.min(h*(mode==='inset'?.43:.52),width*(mode==='inset'?1.16:1.04)),pad=w*.065;if(o.position==='free')return {x:(w-width)*o.px,y:(h-height)*o.py,w:width,h:height};const x=o.position.endsWith('Right')?w-pad-width:o.position.endsWith('Left')?pad:(w-width)/2;const top=o.position.startsWith('top')?h*.12:o.position.startsWith('bottom')?h*.77-height:(h-height)/2;return {x:Math.max(pad,x),y:Math.max(h*.07,top),w:width,h:height};}
 function drawRouteLayer(x,r,rect,fraction,o,mode){
- const {x:left,y:top,w,h}=rect,color=routeColors[o.color]||routeColors.white;const label=o.distance||o.ascent&&r.ascent!==null;
+ const {x:left,y:top,w,h}=rect,color=routeColors[o.color]||routeColors.white;const label=o.distance||o.ascent&&shownUp(r)!==null;
  const dark=o.color==='ink',contrast=dark?'#f8f6ef':'#132019',stroke=Math.max(2,w*.013);
  const map={x:left+w*.045,y:top+h*.035,w:w*.91,h:h*(label?.74:.93)};
  x.save();x.globalAlpha=o.opacity/100;
@@ -109,9 +109,90 @@ function drawRouteLayer(x,r,rect,fraction,o,mode){
  const dot=(p,radius,fill)=>{x.beginPath();x.arc(p[0],p[1],radius,0,Math.PI*2);x.fillStyle=fill;x.fill();x.lineWidth=Math.max(1,stroke*.50);x.strokeStyle=contrast;x.stroke()};
  if(o.markers){dot(dots.start,stroke*.85,color);dot(dots.finish,stroke*.85,color)}
  if(o.animation==='both'||o.animation==='point')dot(dots.cursor,stroke*1.35,color);
- if(label){const parts=[];if(o.distance)parts.push((r.distance/1000).toFixed(1).replace('.',',')+' km');if(o.ascent&&r.ascent!==null)parts.push(r.ascent+' m D+');
+ if(label){const parts=[];if(o.distance)parts.push(kmLabel(r)+' km');if(o.ascent&&shownUp(r)!==null)parts.push(shownUp(r)+' m D+');
  x.font='600 '+Math.max(w*.078,11)+'px system-ui,sans-serif';x.textAlign='center';x.textBaseline='middle';x.shadowColor=contrast;x.shadowBlur=stroke*2;x.shadowOffsetY=stroke*.4;x.fillStyle=color;x.fillText(parts.join('  ·  '),left+w/2,top+h*.88,w*.92)}
  x.restore();
+}
+// Only labels change. The original cumulative distances drive the animation.
+const shownUp=r=>r.manualUp??r.ascent;
+const kmLabel=r=>(r.manualKm??(r.distance/1000).toFixed(1)).replace('.',',');
+const metrics=[['routeKm','manualKm'],['routeUp','manualUp']];
+function syncMetrics(){
+ const r=routeData;
+ $('routeMetrics').hidden=!r;
+ if(!r)return;
+ for(const [id,key] of metrics){
+  const el=$(id);
+  el.disabled=state.busy;
+  el.placeholder=id==='routeKm'?(r.distance/1000).toFixed(1).replace('.',','):String(r.ascent??'Non fourni');
+  if(document.activeElement!==el){
+   el.value=String(r[key]??'').replace('.',',');
+   el.removeAttribute('aria-invalid');
+  }
+ }
+ $('routeReset').disabled=state.busy;
+ $('metricHint').textContent='Ces valeurs s’appliquent à tous les plans. Vide un champ pour retrouver la valeur GPX.';
+}
+for(const [id,key] of metrics){
+ const el=$(id),km=id==='routeKm';
+ el.oninput=()=>{
+  if(!routeData||state.busy)return;
+  const v=el.value.trim().replace(',','.');
+  if(v&&!(km?/^\d+(?:\.\d{0,3})?$/:/^\d+$/).test(v)){
+   el.setAttribute('aria-invalid','true');
+   $('metricHint').textContent=km?'Distance invalide. Exemple : 21,35 km (saisir 21,35).':'Saisis un nombre entier de mètres positif ou nul.';
+   return;
+  }
+  pause();
+  if(v)routeData[key]=km?v.replace(/\.$/,''):+v;
+  else delete routeData[key];
+  el.removeAttribute('aria-invalid');
+  syncMetrics();markSave();preview(state.position);
+ };
+ el.onblur=()=>syncMetrics();
+}
+$('routeReset').onclick=()=>{
+ if(!routeData||state.busy)return;
+ pause();delete routeData.manualKm;delete routeData.manualUp;
+ syncMetrics();markSave();preview(state.position);
+};
+
+const handle=$('routeHandle');
+let drag=null;
+function freeCoords(c){
+ const o=routeSettings(c),r=routeRect(540,960,o,c.routeMode);
+ return {px:clamp(r.x/(540-r.w),0,1),py:clamp(r.y/(960-r.h),0,1)};
+}
+function syncHandle(c){
+ handle.hidden=state.busy||state.playing||!routeData||!['overlay','inset'].includes(c?.routeMode);
+ if(handle.hidden)return;
+ const r=routeRect(540,960,routeSettings(c),c.routeMode);
+ Object.assign(handle.style,{left:r.x/5.4+'%',top:r.y/9.6+'%',width:r.w/5.4+'%',height:r.h/9.6+'%'});
+}
+handle.onpointerdown=e=>{
+ const l=locate(state.position);
+ if(!l||state.busy||state.playing||!e.isPrimary||e.button!==0||handle.hidden)return;
+ const b=canvas.getBoundingClientRect(),r=handle.getBoundingClientRect();
+ drag={...l,id:e.pointerId,x:e.clientX,y:e.clientY,w:b.width-r.width,h:b.height-r.height,...freeCoords(l.c)};
+ handle.setPointerCapture(e.pointerId);
+ if(state.selected!==l.i){state.selected=l.i;render()}
+};
+handle.onpointermove=e=>{
+ const d=drag;
+ if(!d||d.id!==e.pointerId||state.busy||state.playing||locate(state.position)?.c!==d.c)return;
+ const px=clamp(d.px+(e.clientX-d.x)/d.w,0,1),py=clamp(d.py+(e.clientY-d.y)/d.h,0,1);
+ d.c.routeOptions={...routeSettings(d.c),position:'free',px,py};
+ draw(d.c,d.local,d.i);syncAxes(d.c);markSave();
+};
+handle.onlostpointercapture=()=>{drag=null};
+function syncAxes(c){
+ if(!$('routePosition'))return;
+ $('routePosition').value=routeSettings(c).position;
+ for(const [key,v] of Object.entries(freeCoords(c))){
+  const el=$(key);
+  el.value=Math.round(v*100);
+  el.nextElementSibling.textContent=el.value+' %';
+ }
 }
 function routeOverlay(c,t){if(!routeData||!['inset','overlay'].includes(c?.routeMode))return;const o=routeSettings(c),rect=routeRect(canvas.width,canvas.height,o,c.routeMode);drawRouteLayer(ctx,routeData,rect,clamp(t/Math.max(.001,c.duration)*1.13,0,1),o,c.routeMode)}
 function routePreview(c){const i=state.clips.indexOf(c);if(i<0)return;const pos=startOf(i)+c.duration*.42;preview(pos)}
@@ -120,18 +201,30 @@ function routeEditor(c,field){
  const routeSel=document.createElement('select');routeSel.innerHTML='<option value="none">Aucun</option><option value="inset">Encart semi-transparent</option><option value="overlay">Superposition sans fond</option><option value="full">Carte plein écran</option>';routeSel.value=c.routeMode||'none';routeSel.disabled=state.busy;routeSel.onchange=()=>setRouteMode(c,routeSel.value);field('Tracé GPX',routeSel);
  if(!['inset','overlay'].includes(c.routeMode))return;
  const o=routeSettings(c);
- function change(k,v){pause();c.routeOptions={...routeSettings(c),[k]:v};markSave();routePreview(c)}
- function select(label,key,options){const el=document.createElement('select');for(const [v,t] of options){const opt=document.createElement('option');opt.value=v;opt.textContent=t;el.append(opt)}el.value=o[key];el.disabled=state.busy;el.onchange=()=>change(key,el.value);field(label,el)}
+ function change(k,v){
+  pause();
+  const free=k==='px'||k==='py'||v==='free';
+  c.routeOptions={...routeSettings(c),...(free?{...freeCoords(c),position:'free'}:{}),[k]:v};
+  syncAxes(c);markSave();routePreview(c)
+ }
+ function select(label,key,options){const el=document.createElement('select');for(const [v,t] of options){const opt=document.createElement('option');opt.value=v;opt.textContent=t;el.append(opt)}if(key==="position")el.id="routePosition";el.value=o[key];el.disabled=state.busy;el.onchange=()=>change(key,el.value);field(label,el)}
  function range(label,key,min,max){const wrap=document.createElement('div'),el=document.createElement('input'),out=document.createElement('output');wrap.className='routeRange';el.type='range';el.min=min;el.max=max;el.step=5;el.value=o[key];el.disabled=state.busy;out.textContent=o[key]+' %';el.oninput=()=>{out.textContent=el.value+' %';change(key,+el.value)};wrap.append(el,out);field(label,wrap)}
  function check(label,key){const el=document.createElement('input');el.type='checkbox';el.checked=o[key];el.disabled=state.busy;el.onchange=()=>change(key,el.checked);field(label,el)}
- select('Position du tracé','position',[['top','Haut centré'],['middle','Centre'],['bottom','Bas centré'],['topLeft','Haut gauche'],['topRight','Haut droite'],['bottomLeft','Bas gauche'],['bottomRight','Bas droite']]);
+ select('Position du tracé','position',[['free','Libre · glisser dans l’aperçu'],['top','Haut centré'],['middle','Centre'],['bottom','Bas centré'],['topLeft','Haut gauche'],['topRight','Haut droite'],['bottomLeft','Bas gauche'],['bottomRight','Bas droite']]);
+ for(const key of ['px','py']){
+  const box=document.createElement('div'),el=document.createElement('input'),out=document.createElement('output');
+  box.className='routeRange';el.id=key;el.type='range';el.disabled=state.busy;
+  el.oninput=()=>change(key,+el.value/100);
+  box.append(el,out);field(key==='px'?'Horizontal':'Vertical',box);
+ }
+ syncAxes(c);
  range('Taille','size',25,90);range('Opacité','opacity',20,100);
  select('Couleur du tracé','color',[['white','Blanc cassé'],['lime','Vert clair'],['orange','Cuivre'],['ink','Encre sombre']]);
  select('Animation','animation',[['both','Tracé + point mobile'],['point','Point mobile'],['draw','Tracé progressif'],['static','Fixe']]);
- check('Distance','distance');if(routeData.ascent!==null)check('Dénivelé D+','ascent');check('Départ / arrivée','markers');
+ check('Distance','distance');check('Dénivelé D+','ascent');check('Départ / arrivée','markers');
 }
 
-function renderRoute(){const r=routeData;$('routeInfo').textContent=r?r.name+' · '+(r.distance/1000).toFixed(1)+' km'+(r.ascent===null?'':' · D+ estimé '+r.ascent+' m'):'Aucun GPX importé. Le tracé reste sur cet appareil.';$('routeInsert').disabled=state.busy||!r||state.sources.length>=40;$('routeRemove').disabled=state.busy||!r;const c=state.clips[state.selected];$('routeApply').disabled=state.busy||!r||!c||c.routeCard}
+function renderRoute(){syncMetrics();const r=routeData;$('routeInfo').textContent=r?r.name+' · '+(r.distance/1000).toFixed(1)+' km'+(r.ascent===null?'':' · D+ estimé '+r.ascent+' m'):'Aucun GPX importé. Le tracé reste sur cet appareil.';$('routeInsert').disabled=state.busy||!r||state.sources.length>=40;$('routeRemove').disabled=state.busy||!r;const c=state.clips[state.selected];$('routeApply').disabled=state.busy||!r||!c||c.routeCard}
 async function importRoute(file){if(!file||state.busy)return;pause();try{if(file.size>15*1024*1024)throw Error('GPX trop volumineux (15 Mo maximum)');routeData=parseGPX(await file.text(),file.name);render();preview(state.position);status('GPX importé. Ajoute une séquence parcours ou superpose le tracé au plan sélectionné.')}catch(e){status('GPX : '+e.message)}}
 async function insertRoute(){if(!routeData||state.busy||state.sources.length>=40)return;pause();setBusy(true);try{const c=document.createElement('canvas');c.width=540;c.height=960;drawRouteCard(c.getContext('2d'),routeData,{x:0,y:0,w:540,h:960},1);const blob=await new Promise(ok=>c.toBlob(ok,'image/png'));if(!blob)throw Error('Impossible de créer le plan parcours');const a=await loadClip(new File([blob],'Parcours GPX.png',{type:'image/png'}));a.assetId=newId();a.routeCard=true;a.routeMode='full';a.duration=3;a.max=60;state.sources.push(a);const pos=state.selected<0?0:state.selected+1;state.clips.splice(pos,0,{...a});state.selected=pos;if(music)music.synced=false;status('Plan parcours ajouté (3 s). Ajuste sa durée ou recompose pour recaler le montage.')}catch(e){status('GPX : '+e.message)}finally{setBusy(false);preview(startOf(Math.max(0,state.selected)))}}
 function removeRoute(){if(!routeData||!confirm('Retirer le GPX et ses plans parcours de ce projet ?'))return;pause();routeData=null;const ids=new Set(state.sources.filter(a=>a.routeCard).map(a=>a.assetId));state.clips=state.clips.filter(c=>!ids.has(c.assetId));state.sources=state.sources.filter(c=>!ids.has(c.assetId));state.clips.forEach(c=>{c.routeMode='none';delete c.routeOptions});state.selected=state.clips.length?Math.min(Math.max(0,state.selected),state.clips.length-1):-1;if(music)music.synced=false;render();preview(0)}
@@ -305,7 +398,7 @@ function paintShot(c,t,i,extraZoom=1,shift=0){if(paintRoute(c,t))return;if(paint
 }
 function drawGrade(){const g=$('grade').value;if(g==='natural')return;const w=canvas.width,h=canvas.height;ctx.save();ctx.globalCompositeOperation='soft-light';ctx.globalAlpha=g==='warm'?.21:.18;ctx.fillStyle=g==='warm'?'#d5a56e':g==='cool'?'#6896ac':'#a0a0a0';ctx.fillRect(0,0,w,h);ctx.restore();if(g==='editorial'){ctx.save();ctx.globalAlpha=.12;ctx.globalCompositeOperation='multiply';ctx.fillStyle='#dbd9cf';ctx.fillRect(0,0,w,h);ctx.restore()}}
 function drawTitle(t,i,c){const title=$('reelTitle').value.trim(),sub=$('reelSubtitle').value.trim();if((!title&&!sub)||!c||c.shotTitle||c.shotSubtitle)return;const pos=startOf(i)+t,limit=Math.min(3.2,total()*.38);if(pos>=limit)return;const a=Math.min(1,pos/.22,(limit-pos)/.38);if(a>0)textLayer(title,sub,$('openingPosition').value,$('titleStyle').value,a)}
-function draw(c,t,i){const w=canvas.width,h=canvas.height;ctx.fillStyle='#0b0c0b';ctx.fillRect(0,0,w,h);if(!c)return;
+function draw(c,t,i){syncHandle(c);const w=canvas.width,h=canvas.height;ctx.fillStyle='#0b0c0b';ctx.fillRect(0,0,w,h);if(!c)return;
  const tr=shotTransition(c,i),prev=state.clips[i-1],len=Math.min(tr==='zoom'?.25:.55,c.duration*.40,(prev?.duration||1)*.40),p=clamp(t/Math.max(.001,len),0,1);
  if((tr==='dissolve'||tr==='slide')&&p<1&&prev&&(prev.type==='photo'||prev.el.readyState>=2)){
    paintShot(prev,prev.duration,i-1);if(tr==='dissolve'){ctx.save();ctx.globalAlpha=smooth(p);paintShot(c,t,i);ctx.restore()}else paintShot(c,t,i,1,w*(1-smooth(p)));
@@ -317,7 +410,7 @@ function draw(c,t,i){const w=canvas.width,h=canvas.height;ctx.fillStyle='#0b0c0b
  routeOverlay(c,t);drawTitle(t,i,c);drawShotText(c,t);
 }
 function timeUI(){const t=total();$('seek').max=t;$('seek').value=state.position;$('time').textContent=`${fmt(state.position)} / ${fmt(t)}`;$('summary').textContent=`${new Set(state.clips.map(c=>c.el)).size} média(s) · ${state.clips.length} plan(s) · ${t.toFixed(1).replace('.',',')} s`;}
-function pause(){stopMusic();state.token++;state.playing=false;state.clips.forEach(c=>{if(c.type==='video')c.el.pause()});$('play').textContent='▶';$('play').setAttribute('aria-label','Lire');}
+function pause(){stopMusic();state.token++;state.playing=false;syncHandle(locate(state.position)?.c);state.clips.forEach(c=>{if(c.type==='video')c.el.pause()});$('play').textContent='▶';$('play').setAttribute('aria-label','Lire');}
 async function preview(pos){const token=++state.token;state.position=clamp(pos,0,total());timeUI();const l=locate(state.position);if(!l){draw(null,0,0);return}try{const prev=state.clips[l.i-1],tr=shotTransition(l.c,l.i);if(prev?.type==='video'&&prev.el!==l.c.el&&l.local<.32&&(tr==='dissolve'||tr==='slide')){try{prev.el.pause();await seekVideo(prev.el,Math.max(prev.start,prev.start+prev.duration-.04))}catch(_){}}if(token!==state.token)return;if(l.c.type==='video'){l.c.el.pause();await seekVideo(l.c.el,l.c.start+l.local)}if(token===state.token){if(l.c.pendingFrame&&l.c.el.readyState>=2){l.c.thumb=thumb(l.c.el,l.c.w,l.c.h);l.c.pendingFrame=false;render()}draw(l.c,l.local,l.i)}}catch(e){if(token===state.token)status($('status').textContent+'\nAperçu : '+e.message)}}
 function setSelection(i){state.selected=i;render();if(i>=0)preview(startOf(i))}
 function updateButtons(){document.querySelectorAll('#styles button').forEach(b=>{b.classList.toggle('active',b.dataset.style===state.style);b.setAttribute('aria-pressed',String(b.dataset.style===state.style))});document.querySelectorAll('#durations button').forEach(b=>{b.classList.toggle('active',+b.dataset.duration===state.target);b.setAttribute('aria-pressed',String(+b.dataset.duration===state.target))});document.querySelectorAll('#quality button').forEach(b=>{b.classList.toggle('active',+b.dataset.quality===state.quality);b.setAttribute('aria-pressed',String(+b.dataset.quality===state.quality))});$('targetNote').textContent=state.target+' secondes'}
@@ -326,7 +419,7 @@ function renderClip(){const root=$('clipControls');root.replaceChildren();const 
 function dispose(c){if(state.clips.some(other=>other.el===c.el||(other.extraIds||[]).includes(c.assetId)))return;state.sources=state.sources.filter(other=>other.el!==c.el);resetPalette();if(c.type==='video'){c.el.pause();c.el.removeAttribute('src');c.el.load();c.el.remove()}if(c.url)URL.revokeObjectURL(c.url)}
 function move(i,d){pause();if(music)music.synced=false;const j=i+d;if(j<0||j>=state.clips.length)return;[state.clips[i],state.clips[j]]=[state.clips[j],state.clips[i]];setSelection(j)}
 function mime(){if(!window.MediaRecorder||!canvas.captureStream)return null;return ['video/mp4;codecs=avc1','video/mp4;codecs=avc1.420028','video/mp4','video/webm;codecs=vp8','video/webm'].find(x=>MediaRecorder.isTypeSupported(x))||null}
-function setBusy(b){state.busy=b;document.querySelectorAll('#styles button,#durations button,#quality button,#transition,#motion,#chrono,#files,#videoFiles,#grade,#reelTitle,#reelSubtitle,#variation,#musicFile,#addMusic,#removeMusic,#listenMusic,#musicOffset,#musicOffsetNumber,#musicBpm,#musicPhase,#beatDensity,#visualTemplate,#harmony,#titleStyle,#openingPosition,#routeFile,#routeAdd,#routeInsert,#routeRemove,#projectSelect,#projectName,#newProject,#deleteProject,#saveProject').forEach(e=>e.disabled=b);render()}
+function setBusy(b){state.busy=b;syncHandle(locate(state.position)?.c);document.querySelectorAll('#styles button,#durations button,#quality button,#transition,#motion,#chrono,#files,#videoFiles,#grade,#reelTitle,#reelSubtitle,#variation,#musicFile,#addMusic,#removeMusic,#listenMusic,#musicOffset,#musicOffsetNumber,#musicBpm,#musicPhase,#beatDensity,#visualTemplate,#harmony,#titleStyle,#openingPosition,#routeFile,#routeAdd,#routeInsert,#routeRemove,#projectSelect,#projectName,#newProject,#deleteProject,#saveProject').forEach(e=>e.disabled=b);render()}
 async function importFiles(files,forceVideo=false){if(!files.length||state.busy)return;pause();setBusy(true);let bad=[],added=[];let list=Array.from(files);if($('chrono').checked)list.sort((a,b)=>a.lastModified-b.lastModified);const slots=Math.max(0,40-state.sources.length);if(list.length>slots)bad.push(`Limite de 40 médias : ${list.length-slots} ignoré(s).`);list=list.slice(0,slots);for(let i=0;i<list.length;i++){status(`Import ${i+1}/${list.length}…`);try{const c=await loadClip(list[i],forceVideo);if(isRealPhoto(c)&&state.sources.some(p=>isRealPhoto(p)&&p.file.name===c.file.name&&p.file.size===c.file.size&&p.file.lastModified===c.file.lastModified)){bad.push(c.file.name+' : photo déjà importée');continue}c.assetId=newId();state.sources.push(c);state.clips.push(c);added.push(c);markSave()}catch(e){bad.push(list[i].name+' ('+(list[i].type||'type inconnu')+', '+(list[i].size/1048576).toFixed(1)+' Mo) : '+e.message)}}if(added.length){composeProject();state.selected=0}setBusy(false);const pending=added.filter(c=>c.pendingFrame).length;status(`${added.length} média(s) importé(s), dont ${added.filter(c=>c.type==='video').length} vidéo(s).`+(pending?`\n${pending} vidéo(s) reconnue(s), première image à vérifier avec Lecture.`:'')+(bad.length?'\n'+bad.join('\n'):''));await preview(0)}
 // Playback runs in real time; each clip is prepared before its own start.
 function runSegment(c,i,local,token,progress){return new Promise(async(resolve,reject)=>{try{if(token!==state.token)return resolve(false);if(c.type==='video'){await seekVideo(c.el,c.start+local);if(token!==state.token)return resolve(false);await c.el.play()}if(token!==state.token)return resolve(false);const begin=performance.now(),len=c.duration-local;function frame(now){if(token!==state.token){if(c.type==='video')c.el.pause();return resolve(false)}const elapsed=Math.min(len,(now-begin)/1000), t=local+elapsed;try{draw(c,t,i);progress(t);if(elapsed>=len){if(c.type==='video')c.el.pause();resolve(true)}else requestAnimationFrame(frame)}catch(e){reject(e)}}draw(c,local,i);requestAnimationFrame(frame)}catch(e){reject(e)}})}

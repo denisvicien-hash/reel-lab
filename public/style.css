@@ -13,3 +13,9 @@
 #clipControls input[type=text]{min-width:0;width:100%;background:#151a16;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px;font:inherit;min-height:42px}#routePanel .actions button{padding:9px 5px}#routeInfo{overflow-wrap:anywhere}
 
 .routeRange{display:flex;align-items:center;gap:8px}.routeRange input{min-width:0;flex:1}.routeRange output{min-width:38px;text-align:right;font-size:12px}#routePanel .actions{flex-wrap:wrap}#routePanel .actions button{flex:1 1 43%}#clipControls input[type=checkbox]{accent-color:#d5e7ad;width:20px;height:20px;align-self:start}
+
+#routeHandle{position:absolute;touch-action:none;cursor:grab;user-select:none;-webkit-user-select:none;border-radius:8px}
+#routeHandle:active,#routeHandle:hover{outline:1px dashed #ffffffab;outline-offset:-1px;cursor:move}
+#routeMetrics input{width:100%;min-width:0;background:#151a16;border:1px solid var(--line);border-radius:9px;color:var(--text);padding:9px;font:inherit;min-height:42px}
+#routeMetrics input[aria-invalid=true]{border-color:#f2ad78}
+#routeMetrics{margin-bottom:14px}
